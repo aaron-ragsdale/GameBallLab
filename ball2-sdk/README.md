@@ -23,3 +23,7 @@ Source: user-provided Ball 2 Game Maker 1.0.103 XAPK, armeabi-v7a split. `libhav
 4. Expose a reusable JavaScript driver and clearly distinguish raw measurements from derived motion estimates.
 
 The current Ball 2 page remains a raw Bluetooth diagnostic tool. It is not yet a functioning sensor decoder. The previous relay page is archived at `ball2-websocket.html`; the receiver folders and deployment configuration are retained but not required.
+
+## First experimental cache query
+
+Disassembly of `HaversineUpdateCacheOperation_create` callback at 0x1f384: case zero loads a 20-byte constant at 0xdeec (PC-relative load at 0x1f41a–0x1f41e) and calls the operation constructor at 0x1f43e. Its first 13 bytes are `03 0e 00 03 40 00 00 00 00 0a 00 00 00`. The Telesto controller copies 13 bytes at 0x20baa–0x20bb8 and calls the control transport callback at 0x20350–0x20358. The response accumulator at 0x20778–0x207f0 requires exactly 12 bytes. The page now tests this single cache query after subscribing to control/data, with GATT acknowledgment and RX logging. This is an APK-derived experimental request, not a verified keep-alive, not a confirmed actual first request of the app, and not sensor activation. Hardware confirmation pending. No repeated writes.
