@@ -8,7 +8,7 @@ last={}
 async def page(request):
     return web.FileResponse(ROOT/"dashboard.html")
 async def info(request):
-    return web.json_response({"sources":len(sources),"balls":list(last),"address":f"ws://{ip()}:{request.app["port"]}/stream"})
+    return web.json_response({"sources":len(sources),"balls":list(last),"address":f"ws://{ip()}:{request.app['port']}/stream"})
 async def dashboard(request):
     ws=web.WebSocketResponse(heartbeat=20)
     await ws.prepare(request)
