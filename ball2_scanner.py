@@ -11,20 +11,30 @@ async def main():
         b = bytes(data)
         report["packets"].append(dict(time=stamp(), kind=kind, service=service, characteristic=char, hex=b.hex(" "), bytes=list(b)))
     try:
-        print("Scanning for Ball 2 for 15 seconds...")
-        found = await BleakScanner.discover(timeout=15, return_adv=True)
-        balls = [(d,a) for d,a in found.values() if (a.local_name or d.name or "").lower().startswith("ball 2")]
-        for i,(d,a) in enumerate(balls): print(i, a.local_name or d.name, d.address)
+        print("Scanning ALL BLE advertisements for 25 seconds...")
+        found = await BleakScanner.discover(timeout=25, return_adv=True)
+        balls = list(found.values())
+        def names(d,a):
+            return [d.name or "", a.local_name or ""]
+        def likely(d,a):
+            return any("ball" in n.lower() or n.lower().endswith("afe") for n in names(d,a)) or d.address.replace(":","").lower()=="dcdc9c07cafe"
+        balls.sort(key=lambda pair: (not likely(*pair), -(pair[1].rssi or -127)))
+        print(f"Found {len(balls)} devices")
+        for i,(d,a) in enumerate(balls):
+            print(f"{i:3} | {'CANDIDATE' if likely(d,a) else '         '} | OS name={d.name!r} | advertised={a.local_name!r} | RSSI={a.rssi} | {d.address} | services={a.service_uuids} | manufacturer={ {k:v.hex() for k,v in a.manufacturer_data.items()} }")
+        report["scan"] = [dict(name=d.name,local_name=a.local_name,address=d.address,rssi=a.rssi,advertised_services=a.service_uuids,manufacturer_data={str(k):v.hex() for k,v in a.manufacturer_data.items()},service_data={k:v.hex() for k,v in a.service_data.items()}) for d,a in balls]
         if not balls:
-            print("No Ball 2 found. Disconnect the official app and wake the ball.")
+            print("No advertisements found. Check macOS Bluetooth permissions for Terminal/Python.")
             return
-        matches = [i for i,(d,a) in enumerate(balls) if (a.local_name or d.name or "").lower().endswith("afe") or d.address.replace(":","").lower() == "dcdc9c07cafe"]
-        idx = matches[0] if len(matches)==1 else 0 if len(balls)==1 else int(await asyncio.to_thread(input,"Select device number: "))
+        choice = (await asyncio.to_thread(input,"Select your Ball 2 device number, or press Enter to save scan only: ")).strip()
+        if not choice:
+            return
+        idx = int(choice)
         if not 0 <= idx < len(balls):
             raise ValueError("Device selection out of range")
         d,a = balls[idx]
         print("Selected:", a.local_name or d.name, d.address)
-        report["device"] = dict(name=a.local_name or d.name, address=d.address, advertised_services=a.service_uuids, manufacturer_data={str(k):v.hex(" ") for k,v in a.manufacturer_data.items()}, service_data={k:v.hex(" ") for k,v in a.service_data.items()})
+        report["device"] = dict(name=a.local_name or d.name or "Unknown", os_name=d.name, local_name=a.local_name, address=d.address, advertised_services=a.service_uuids, manufacturer_data={str(k):v.hex(" ") for k,v in a.manufacturer_data.items()}, service_data={k:v.hex(" ") for k,v in a.service_data.items()})
         print("Expected official app identifier: AFE (DCDC9C07CAFE). macOS may hide the MAC address.")
         async with BleakClient(d, timeout=25) as client:
             subscribed=[]
