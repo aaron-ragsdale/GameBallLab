@@ -18,10 +18,14 @@ async def main():
         if not balls:
             print("No Ball 2 found. Disconnect the official app and wake the ball.")
             return
-        matches = [i for i,(d,a) in enumerate(balls) if "7ad" in (a.local_name or d.name or "").lower()]
+        matches = [i for i,(d,a) in enumerate(balls) if (a.local_name or d.name or "").lower().endswith("afe") or d.address.replace(":","").lower() == "dcdc9c07cafe"]
         idx = matches[0] if len(matches)==1 else 0 if len(balls)==1 else int(await asyncio.to_thread(input,"Select device number: "))
+        if not 0 <= idx < len(balls):
+            raise ValueError("Device selection out of range")
         d,a = balls[idx]
+        print("Selected:", a.local_name or d.name, d.address)
         report["device"] = dict(name=a.local_name or d.name, address=d.address, advertised_services=a.service_uuids, manufacturer_data={str(k):v.hex(" ") for k,v in a.manufacturer_data.items()}, service_data={k:v.hex(" ") for k,v in a.service_data.items()})
+        print("Expected official app identifier: AFE (DCDC9C07CAFE). macOS may hide the MAC address.")
         async with BleakClient(d, timeout=25) as client:
             subscribed=[]
             for s in client.services:
