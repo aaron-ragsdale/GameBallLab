@@ -1,17 +1,124 @@
 # GameBallLab
 
-OpenSportSense browser-based smart ball sensor explorer. No build step.
+**Move. Measure. Explore.**
 
-## Setup
-Enable GitHub Pages under Settings > Pages > Deploy from a branch > main > / (root). Use Chrome or Edge on a Web Bluetooth supported platform over HTTPS or localhost.
+GameBallLab is a browser-based smart ball sensor laboratory from OpenSportSense. It brings the original Play Impossible Gameball and Ball 2 into an interactive environment for exploring movement, collecting data, and learning about physics, sports technology and computing.
 
-## Modes
-- Simulation: synthetic examples for all dashboard channels.
-- Bluetooth: charge and wake ball, close companion app, enter known custom service UUIDs and select the ball. Reads accessible characteristics and subscribes to notifications without sending commands. Export raw packets for decoder development. Without custom UUIDs only standard battery and device information services are requested. Use nRF Connect to discover custom UUIDs. Only standard battery level is decoded; physical ball protocol remains unverified.
-- JSON stream: custom WebSocket relay sending normalized JSON objects or arrays. Example: `{"accel":{"x":0,"y":0,"z":9.81},"spin":20,"event":"Toss"}`. Vector fields: accel, highAccel (m/s²), gyro (degrees/s), mag (µT), orientation (degrees). Scalar fields: pressure (hPa), altitude (m), spin (RPM), speed (m/s), airtime (s), impact (peak acceleration in m/s²), battery (%). This is not the official Ball 2 protocol. Dashboard channels are not a claim of physical hardware availability. Original Play Impossible Gameball and Sperry Labs Ball 2 are different products.
+[Launch GameBallLab](https://aaron-ragsdale.github.io/GameBallLab/) · [Ball 1](https://aaron-ragsdale.github.io/GameBallLab/ball1.html) · [Ball 2](https://aaron-ragsdale.github.io/GameBallLab/ball2.html)
 
-## Recording
-Start/stop, mark events and export CSV or JSON. Timestamps are browser receipt times, not hardware timestamps. Raw packet export includes UUIDs and bytes. Limits: 30,000 graph rows, 100,000 packets, 500,000 recorded samples. Refresh clears data. No hardware validation has been performed.
+## Choose your ball
 
-## Ball profiles and first hardware test
-Choose Play Impossible Ball 1 (default), Play Impossible Ball 2 or Automatic / unknown ball. Each profile saves its own custom service UUID list locally. Automatic mode opens general discovery; it does not verify hardware revision. These profiles do not yet implement proprietary decoders. Connect a charged, awake ball with its companion app closed. If only standard services are visible, use nRF Connect to identify the custom service UUIDs, enter those under Bluetooth service configuration, and reconnect. Mark Stationary, Rotate slowly, Roll, Gentle toss / catch, and Stop movement before each trial. Export diagnostics + events to capture device name, service and characteristic metadata, errors, timestamped packets and motion labels. No unknown control commands are sent. If no notifications arrive, the ball may require a device-specific startup command that remains to be identified.
+| Feature | Original Impossible Game Ball (Ball 1) | Ball 2 (Hyperion) |
+| --- | --- | --- |
+| Connection | Direct Web Bluetooth | Direct Web Bluetooth |
+| Acceleration | XYZ, channel A | XYZ, compressed Hyperion v3 stream |
+| Rotation | Experimental estimate from acceleration | XYZ gyroscope and estimated spin (RPM) |
+| Movement analysis | Toss, catch, bounce, roll, rotation and strong-release candidates | Toss, catch, bounce and impact candidates |
+| Flight analysis | Estimated airtime, vertical launch speed and height | Estimated airtime and height |
+| Power | Voltage and configurable charge estimate | Not established in the Hyperion dashboard |
+| Recording | CSV, JSON and raw diagnostics | Timed experiments, CSV, JSON and raw diagnostics |
+
+The two hardware generations use different Bluetooth protocols and have separate drivers. The main browser dashboards require no companion app, local relay or build step.
+
+## Getting started
+
+1. Open the [laboratory](https://aaron-ragsdale.github.io/GameBallLab/) in Chrome or Edge on a platform supporting Web Bluetooth.
+2. Charge and wake the ball. Close its official companion app and other applications connected to it.
+3. Select the correct hardware generation.
+4. Click **Connect Bluetooth** (Ball 1) or **Connect Ball 2**, then select the device in the browser chooser.
+5. Keep the ball still initially, then move it and observe the live graphs. On Ball 2, use **Calibrate while stationary** to estimate the gravity scale and gyro zero.
+6. Record an experiment, stop recording, and export CSV or JSON before refreshing, reconnecting or switching pages.
+7. Use the dashboard's disconnect button before leaving. Do not connect multiple applications to the same ball simultaneously.
+
+Web Bluetooth requires a secure context (HTTPS or localhost), user permission, and a supported browser/operating system. Safari and Firefox should not be assumed to support this workflow.
+
+## Ball 1: Original Play Impossible Gameball
+
+[Open Ball 1 Lab](https://aaron-ragsdale.github.io/GameBallLab/ball1.html)
+
+- Established accelerometer A streaming, selectable sensor plots and recording.
+- Raw and reconstructed device timestamps, power/voltage diagnostics and configurable charge estimation.
+- Experimental Movement Lab with adjustable detection thresholds, event timeline, airtime, estimated vertical launch speed and height, rolling and periodic-rotation estimates.
+- Simulation mode for exploring the interface without hardware.
+- Advanced Bluetooth packet capture, sensor configuration inspection and raw diagnostic export.
+
+Only channel A is established for physical motion streaming. Channel B, combined sensor mode and magnetometer are experimental and are not confirmed working sensors. Other simulation channels must not be interpreted as physical measurements. The accelerometer scale and reconstructed timing are provisional; the tested ball has roughly 41 ms sensor resolution. Spin is inferred from periodic acceleration, not measured by a gyroscope.
+
+## Ball 2: Hyperion (default)
+
+[Open Ball 2 Lab](https://aaron-ragsdale.github.io/GameBallLab/ball2.html)
+
+The current default driver reconstructs Hyperion v3 compressed sensor samples directly in JavaScript. It uses five startup queries, continuous streaming and graceful cancellation. The decoder handles partial samples across notification boundaries. The Hyperion implementation has been tested on one Ball 2 unit; compatibility across hardware and firmware revisions remains unverified.
+
+- Live acceleration and gyroscope XYZ graphs, raw counts or estimated physical units.
+- Adjustable graph windows and optional 60 Hz display smoothing with peak envelopes; smoothing does not change the recorded samples.
+- Stationary calibration, spin estimates, movement candidate counters, airtime, height and impact acceleration.
+- Named, timed recordings from 10 seconds to 5 minutes; CSV and JSON exports.
+- Connection health, throughput, notification gaps and raw diagnostic export.
+- Offline replay of compatible Hyperion diagnostic JSON, without a live Bluetooth connection.
+
+The nominal sampling rate is derived from recognized configuration data when available; the motion module defaults to 833 Hz. Observed throughput and received sample rate can differ. Sample times are reconstructed from the nominal rate and are not verified hardware-clock timestamps. Factory calibration bytes are retained but not yet interpreted. Hyperion currently uses manual reconnection, not automatic reconnect, periodic stream renewal or automatic ST fallback.
+
+## Alternative Ball 2 tools
+
+| Tool | Purpose |
+| --- | --- |
+| [ST FIFO fallback](ball2-st-fifo.html) | Legacy direct Bluetooth path, raw FIFO decoding, calibration, experiments, orientation visualization and stream recovery diagnostics. |
+| [Hyperion standalone page](ball2-hyperion.html) | Alternate entry point for the Hyperion dashboard. |
+| [BLE explorer](ball2-ble.html) | Experimental Bluetooth protocol exploration. |
+| [WebSocket dashboard](ball2-websocket.html) | Alternative relay-based live dashboard. |
+| [Stream recovery utility](ball2-recovery.html) | Explicit, single-command attempt to exit streaming; not a factory reset or firmware repair. |
+
+The legacy ST FIFO path can attempt stream recovery after data stalls; successful recovery is not guaranteed. The Hyperion path is preferred for normal Ball 2 experiments. If troubleshooting, export diagnostics before retrying, use graceful disconnect, and make sure other apps are closed.
+
+## Experiment ideas
+
+| Activity | What to investigate |
+| --- | --- |
+| Hold the ball still | Gravity, noise, sensor bias and calibration |
+| Rotate slowly | Acceleration axes, orientation and angular velocity where available |
+| Roll across a surface | Periodic motion and changes in acceleration |
+| Gentle toss and catch | Free fall, airtime and landing acceleration |
+| Compare bounce trials | Rebound patterns and experimental event detection |
+
+Use repeated, labeled trials and compare observations with the recorded data. For quantitative studies, validate against a reference measurement first.
+
+## Data and interpretation
+
+Data is held in the browser tab until exported. Save recordings and diagnostics before refreshing. CSV is useful for spreadsheets and Python analysis; JSON retains structured samples, events or protocol diagnostics depending on the selected export.
+
+Acceleration includes gravity when stationary. Impact peaks are acceleration, not force. Flight height and vertical launch speed estimates rely on ballistic assumptions, including equal launch and landing elevations. Movement counters are heuristic candidates, not validated manufacturer classifications. Sensor calibration, timestamp reconstruction, Bluetooth gaps and hardware variation can affect results. Avoid treating missing data as zero movement.
+
+## Repository structure
+
+| Path | Role |
+| --- | --- |
+| [index.html](index.html) | Hardware selection |
+| [ball1.html](ball1.html) | Original Gameball dashboard |
+| [ball2.html](ball2.html) | Default Hyperion dashboard |
+| [hyperion-decoder.js](hyperion-decoder.js) | Compressed raw sensor decoder |
+| [hyperion-motion.js](hyperion-motion.js) | Calibration and movement heuristics |
+| [ball2-lab.css](ball2-lab.css) | Shared Ball 2 dashboard styling |
+| [ball2-st-fifo.html](ball2-st-fifo.html) | Legacy FIFO driver and dashboard |
+| [ball2_scanner.py](ball2_scanner.py) | Python Bluetooth diagnostic scanner |
+| [ball2-relay/](ball2-relay/) | Optional relay and setup instructions |
+| [ball2-receiver/](ball2-receiver/) | Optional receiver and dashboard |
+| [ball2-sdk/](ball2-sdk/) | SDK-related documentation |
+
+## Run locally or deploy
+
+The main lab is static HTML, CSS and JavaScript. Clone the repository and serve its root:
+
+```sh
+git clone https://github.com/aaron-ragsdale/GameBallLab.git
+cd GameBallLab
+python3 -m http.server 8000
+```
+
+Open http://localhost:8000 in a compatible browser. For GitHub Pages, configure **Settings > Pages > Deploy from a branch > main > / (root)**.
+
+Optional Python or WebSocket utilities have separate requirements and are not needed for direct Bluetooth use.
+
+## Project status
+
+GameBallLab is an evolving educational and research prototype, not an official manufacturer application. Direct hardware streaming is established for Ball 1 channel A and the tested Ball 2 Hyperion path, but broader compatibility, physical-unit accuracy, long-session stability and movement classification still require validation. Contributions and reproducible diagnostic reports are welcome; remove device identifiers or other personal information before sharing logs publicly.
