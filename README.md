@@ -2,13 +2,13 @@
 
 **Move. Measure. Explore.**
 
-GameBallLab is a browser-based smart ball sensor laboratory from OpenSportSense. It brings the original Play Impossible Gameball and Ball 2 into an interactive environment for exploring movement, collecting data, and learning about physics, sports technology and computing.
+GameBallLab is a browser-based smart ball sensor laboratory from OpenSportSense. It brings the Impossible Gameball and Ball 2 into an interactive environment for exploring movement, collecting data, and learning about physics, sports technology and computing.
 
-[Launch GameBallLab](https://aaron-ragsdale.github.io/GameBallLab/) · [Ball 1](https://aaron-ragsdale.github.io/GameBallLab/ball1.html) · [Ball 2](https://aaron-ragsdale.github.io/GameBallLab/ball2.html)
+[Launch GameBallLab](https://aaron-ragsdale.github.io/GameBallLab/) · [Impossible Gameball](https://aaron-ragsdale.github.io/GameBallLab/ball1.html) · [Ball 2](https://aaron-ragsdale.github.io/GameBallLab/ball2.html)
 
 ## Choose your ball
 
-| Feature | Original Impossible Game Ball (Ball 1) | Ball 2 (Hyperion) |
+| Feature | Impossible Gameball | Ball 2 (Hyperion) |
 | --- | --- | --- |
 | Connection | Direct Web Bluetooth | Direct Web Bluetooth |
 | Acceleration | XYZ, channel A | XYZ, compressed Hyperion v3 stream |
@@ -25,16 +25,16 @@ The two hardware generations use different Bluetooth protocols and have separate
 1. Open the [laboratory](https://aaron-ragsdale.github.io/GameBallLab/) in Chrome or Edge on a platform supporting Web Bluetooth.
 2. Charge and wake the ball. Close its official companion app and other applications connected to it.
 3. Select the correct hardware generation.
-4. Click **Connect Bluetooth** (Ball 1) or **Connect Ball 2**, then select the device in the browser chooser.
+4. Click **Connect Bluetooth** (Impossible Gameball) or **Connect Ball 2**, then select the device in the browser chooser.
 5. Keep the ball still initially, then move it and observe the live graphs. On Ball 2, use **Calibrate while stationary** to estimate the gravity scale and gyro zero.
 6. Record an experiment, stop recording, and export CSV or JSON before refreshing, reconnecting or switching pages.
 7. Use the dashboard's disconnect button before leaving. Do not connect multiple applications to the same ball simultaneously.
 
 Web Bluetooth requires a secure context (HTTPS or localhost), user permission, and a supported browser/operating system. Safari and Firefox should not be assumed to support this workflow.
 
-## Ball 1: Original Play Impossible Gameball
+## Impossible Gameball
 
-[Open Ball 1 Lab](https://aaron-ragsdale.github.io/GameBallLab/ball1.html)
+[Open Impossible Gameball Lab](https://aaron-ragsdale.github.io/GameBallLab/ball1.html)
 
 - Established accelerometer A streaming, selectable sensor plots and recording.
 - Raw and reconstructed device timestamps, power/voltage diagnostics and configurable charge estimation.
@@ -94,7 +94,7 @@ Acceleration includes gravity when stationary. Impact peaks are acceleration, no
 | Path | Role |
 | --- | --- |
 | [index.html](index.html) | Hardware selection |
-| [ball1.html](ball1.html) | Original Gameball dashboard |
+| [ball1.html](ball1.html) | Impossible Gameball dashboard |
 | [ball2.html](ball2.html) | Default Hyperion dashboard |
 | [hyperion-decoder.js](hyperion-decoder.js) | Compressed raw sensor decoder |
 | [hyperion-motion.js](hyperion-motion.js) | Calibration and movement heuristics |
@@ -121,4 +121,4 @@ Optional Python or WebSocket utilities have separate requirements and are not ne
 
 ## Project status
 
-GameBallLab is an evolving educational and research prototype, not an official manufacturer application. Direct hardware streaming is established for Ball 1 channel A and the tested Ball 2 Hyperion path, but broader compatibility, physical-unit accuracy, long-session stability and movement classification still require validation. Contributions and reproducible diagnostic reports are welcome; remove device identifiers or other personal information before sharing logs publicly.
+GameBallLab is an evolving educational and research prototype, not an official manufacturer application. Direct hardware streaming is established for Impossible Gameball channel A and the tested Ball 2 Hyperion path, but broader compatibility, physical-unit accuracy, long-session stability and movement classification still require validation. Contributions and reproducible diagnostic reports are welcome; remove device identifiers or other personal information before sharing logs publicly.
