@@ -14,7 +14,7 @@ class StudioEvents {
     return {conditions,join:s?.join==='OR'?'OR':'AND',hold:clamp(s?.hold,0,0,10000),within:clamp(s?.within,1000,50,30000)};
    }):[];
    if(!steps.length||steps.some((s,i)=>!s.conditions.length||s.conditions.length!==e.steps[i].conditions?.length))return [];
-   ids.add(e.id);names.add(name.toLowerCase());return [{id:e.id,name,steps,cooldown:clamp(e.cooldown,300,0,30000)}];
+   ids.add(e.id);names.add(name.toLowerCase());return [{id:e.id,name,steps,color:/^#[0-9a-f]{6}$/i.test(e.color||'')?e.color:["#e83d79","#087d61","#7852d5","#d97706","#007fb5","#c83250","#526487","#a34c91"][(ids.size-1)%8],cooldown:clamp(e.cooldown,300,0,30000)}];
   });
  }
  constructor(definitions=[]){this.configure(definitions);}
